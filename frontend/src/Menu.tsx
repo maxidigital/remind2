@@ -2,24 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import AboutDialog from './AboutDialog'
 import Settings from './Settings'
 import { fetchSpreadsheetUrl } from './api'
-import { useT, type MessageKey } from './i18n'
-import { isLocationEnabled, setLocationEnabled } from './location'
-import { isMoodEnabled, setMoodEnabled } from './mood'
-import { disablePush, enablePush, isPushEnabled, isPushSupported } from './push'
-
-type Theme = 'light' | 'dark'
+import { useT } from './i18n'
 
 interface Props {
   email: string
   onLogout: () => void
-}
-
-function getInitialTheme(): Theme {
-  const stored = localStorage.getItem('re.mind2.theme')
-  if (stored === 'light' || stored === 'dark') {
-    return stored
-  }
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
 export default function Menu({ email, onLogout }: Props) {
@@ -27,68 +14,9 @@ export default function Menu({ email, onLogout }: Props) {
   const [open, setOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [theme, setTheme] = useState<Theme>(getInitialTheme)
-  const [locationOn, setLocationOn] = useState(isLocationEnabled)
-  const [moodOn, setMoodOn] = useState(isMoodEnabled)
-  const [pushOn, setPushOn] = useState(false)
-  const [pushBusy, setPushBusy] = useState(false)
-  const [notice, setNotice] = useState<MessageKey | null>(null)
-
-  useEffect(() => {
-    isPushEnabled()
-      .then(setPushOn)
-      .catch(() => {})
-  }, [])
-
-  // Las notificaciones solo existen para la pregunta de ánimo: si se deja de
-  // preguntar, se dan de baja también, o el servidor seguiría mandándolas.
-  async function handleToggleMood() {
-    const enabled = !moodOn
-    setMoodEnabled(enabled)
-    setMoodOn(enabled)
-    if (enabled || !pushOn) return
-    setPushBusy(true)
-    try {
-      await disablePush()
-      setPushOn(false)
-    } catch {
-      setNotice('push.disableFailed')
-    } finally {
-      setPushBusy(false)
-    }
-  }
-
-  async function handleTogglePush() {
-    setOpen(false)
-    if (!isPushSupported()) {
-      setNotice('push.unsupported')
-      return
-    }
-    setPushBusy(true)
-    try {
-      if (pushOn) {
-        await disablePush()
-        setPushOn(false)
-      } else if ((await enablePush()) === 'enabled') {
-        setPushOn(true)
-        setNotice('push.enabled')
-      } else {
-        setNotice('push.blocked')
-      }
-    } catch {
-      setNotice('push.changeFailed')
-    } finally {
-      setPushBusy(false)
-    }
-  }
   const [spreadsheetLoading, setSpreadsheetLoading] = useState(false)
   const [spreadsheetUrl, setSpreadsheetUrl] = useState<string | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme)
-    localStorage.setItem('re.mind2.theme', theme)
-  }, [theme])
 
   // Precachear la URL apenas se monta el menú (no hace falta esperar a que
   // se abra), para que el click de "Ver planilla" casi siempre la tenga
@@ -158,33 +86,6 @@ export default function Menu({ email, onLogout }: Props) {
       </button>
       {open && (
         <div className="menu-dropdown">
-          <button
-            className="menu-item"
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-          >
-            {theme === 'dark' ? t('menu.lightMode') : t('menu.darkMode')}
-          </button>
-          <button
-            className="menu-item"
-            onClick={() => {
-              setLocationEnabled(!locationOn)
-              setLocationOn(!locationOn)
-            }}
-          >
-            {locationOn ? t('menu.locationOff') : t('menu.locationOn')}
-          </button>
-          <button
-            className="menu-item"
-            onClick={handleToggleMood}
-            disabled={pushBusy}
-          >
-            {moodOn ? t('menu.moodOff') : t('menu.moodOn')}
-          </button>
-          {moodOn && (
-            <button className="menu-item" onClick={handleTogglePush} disabled={pushBusy}>
-              {pushOn ? t('menu.pushOff') : t('menu.pushOn')}
-            </button>
-          )}
           <button className="menu-item" onClick={handleOpenSpreadsheet} disabled={spreadsheetLoading}>
             {t('menu.openSpreadsheet')}
           </button>
@@ -214,18 +115,6 @@ export default function Menu({ email, onLogout }: Props) {
       )}
       {aboutOpen && <AboutDialog email={email} onClose={() => setAboutOpen(false)} />}
       {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} />}
-      {notice && (
-        <div className="confirm-backdrop" onClick={() => setNotice(null)}>
-          <div className="confirm-dialog" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <p>{t(notice)}</p>
-            <div className="confirm-buttons">
-              <button className="confirm-cancel" onClick={() => setNotice(null)}>
-                {t('common.gotIt')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   )
 }

@@ -28,22 +28,21 @@ const es = {
 
   'settings.title': 'Ajustes',
   'settings.language': 'Idioma',
+  'settings.appearance': 'Apariencia',
+  'settings.darkMode': 'Modo oscuro',
+  'settings.notes': 'Notas',
+  'settings.location': 'Guardar ubicación',
+  'settings.mood': 'Pregunta de ánimo',
+  'settings.askMood': 'Preguntar cómo estoy',
+  'settings.notifications': 'Notificaciones',
 
   'menu.label': 'Menú',
-  'menu.lightMode': 'Modo claro',
-  'menu.darkMode': 'Modo oscuro',
-  'menu.locationOff': 'No guardar ubicación',
-  'menu.locationOn': 'Guardar ubicación',
-  'menu.moodOff': 'No preguntar cómo estoy',
-  'menu.moodOn': 'Preguntar cómo estoy',
-  'menu.pushOff': 'Desactivar notificaciones',
-  'menu.pushOn': 'Activar notificaciones',
   'menu.openSpreadsheet': 'Abrir planilla',
   'menu.settings': 'Ajustes',
   'menu.logout': 'Salir',
   'menu.about': 'Acerca de...',
 
-  'push.disableFailed': 'No se pudieron desactivar las notificaciones. Probá de nuevo desde el menú.',
+  'push.disableFailed': 'No se pudieron desactivar las notificaciones. Probá de nuevo.',
   'push.unsupported':
     'Este navegador no permite notificaciones. En iPhone, agregá la app a la pantalla de inicio ' +
     '(Compartir → Agregar a inicio), abrila desde ahí y activalas de nuevo.',
@@ -156,22 +155,21 @@ const en: Record<MessageKey, string> = {
 
   'settings.title': 'Settings',
   'settings.language': 'Language',
+  'settings.appearance': 'Appearance',
+  'settings.darkMode': 'Dark mode',
+  'settings.notes': 'Notes',
+  'settings.location': 'Save location',
+  'settings.mood': 'Mood check-in',
+  'settings.askMood': "Ask how I'm doing",
+  'settings.notifications': 'Notifications',
 
   'menu.label': 'Menu',
-  'menu.lightMode': 'Light mode',
-  'menu.darkMode': 'Dark mode',
-  'menu.locationOff': "Don't save location",
-  'menu.locationOn': 'Save location',
-  'menu.moodOff': "Don't ask how I'm doing",
-  'menu.moodOn': "Ask how I'm doing",
-  'menu.pushOff': 'Turn off notifications',
-  'menu.pushOn': 'Turn on notifications',
   'menu.openSpreadsheet': 'Open spreadsheet',
   'menu.settings': 'Settings',
   'menu.logout': 'Log out',
   'menu.about': 'About...',
 
-  'push.disableFailed': "Couldn't turn off notifications. Please try again from the menu.",
+  'push.disableFailed': "Couldn't turn off notifications. Please try again.",
   'push.unsupported':
     "This browser doesn't allow notifications. On iPhone, add the app to your home screen " +
     '(Share → Add to Home Screen), open it from there and turn them on again.',

@@ -1,6 +1,6 @@
 // Ubicación de cada nota: se pide al navegador al empezar a grabar/escribir
 // y viaja con la nota; el backend la traduce a un nombre de lugar y la guarda
-// en la planilla. Se puede apagar desde el menú.
+// en la planilla. Se puede apagar desde Ajustes.
 
 export interface Coords {
   lat: number
