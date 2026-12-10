@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react'
 import { useWakeLock } from './useWakeLock'
-import { useT } from './i18n'
+import { useT, type MessageKey } from './i18n'
+import { BREATHS_RANGE, loadPrefs, PACE_MS, ROUNDS_RANGE, savePrefs, type Pace } from './breathworkPrefs'
 import { unlockAudio, playPhaseChange, playRetentionPing, playDoubleTapConfirm, playFinalAlarm } from './breathworkSounds'
 
 type Phase = 'idle' | 'breathing' | 'retention' | 'recovery' | 'done'
 type BreathStage = 'inhale' | 'exhale'
 
-const TOTAL_BREATHS = 10
-const INHALE_MS = 1600
-const EXHALE_MS = 1600
+const PACES: { id: Pace; label: MessageKey }[] = [
+  { id: 'slow', label: 'breathwork.paceSlow' },
+  { id: 'medium', label: 'breathwork.paceMedium' },
+  { id: 'fast', label: 'breathwork.paceFast' },
+]
+
 const RETENTION_PING_SECONDS = 30
 const RECOVERY_SECONDS = 15
 
@@ -24,12 +28,15 @@ interface Props {
 
 export default function IceBathBreathwork({ onBack }: Props) {
   const t = useT()
+  const [prefs, setPrefs] = useState(loadPrefs)
   const [phase, setPhase] = useState<Phase>('idle')
+  const [round, setRound] = useState(1)
   const [breathStage, setBreathStage] = useState<BreathStage>('inhale')
   const [breathCount, setBreathCount] = useState(0)
   const [retentionSeconds, setRetentionSeconds] = useState(0)
   const [recoverySeconds, setRecoverySeconds] = useState(RECOVERY_SECONDS)
 
+  const roundRef = useRef(1)
   const breathCountRef = useRef(0)
   const breathTimerRef = useRef<number | null>(null)
   const retentionIntervalRef = useRef<number | null>(null)
@@ -66,28 +73,32 @@ export default function IceBathBreathwork({ onBack }: Props) {
   useEffect(() => {
     if (phase !== 'recovery') return
     setRecoverySeconds(RECOVERY_SECONDS)
+    let remaining = RECOVERY_SECONDS
     const intervalId = window.setInterval(() => {
-      setRecoverySeconds((s) => {
-        if (s <= 1) {
-          window.clearInterval(intervalId)
-          playFinalAlarm()
-          setPhase('done')
-          return 0
-        }
-        return s - 1
-      })
+      remaining -= 1
+      setRecoverySeconds(remaining)
+      if (remaining > 0) return
+      window.clearInterval(intervalId)
+      if (roundRef.current < prefs.rounds) {
+        playPhaseChange()
+        roundRef.current += 1
+        setRound(roundRef.current)
+        startBreathing()
+      } else {
+        playFinalAlarm()
+        setPhase('done')
+      }
     }, 1000)
     return () => window.clearInterval(intervalId)
   }, [phase])
 
   function scheduleBreathStage(stage: BreathStage) {
     setBreathStage(stage)
-    const duration = stage === 'inhale' ? INHALE_MS : EXHALE_MS
     breathTimerRef.current = window.setTimeout(() => {
       if (stage === 'exhale') {
         breathCountRef.current += 1
         setBreathCount(breathCountRef.current)
-        if (breathCountRef.current >= TOTAL_BREATHS) {
+        if (breathCountRef.current >= prefs.breaths) {
           playPhaseChange()
           setPhase('retention')
           return
@@ -96,15 +107,22 @@ export default function IceBathBreathwork({ onBack }: Props) {
       } else {
         scheduleBreathStage('exhale')
       }
-    }, duration)
+    }, PACE_MS[prefs.pace])
   }
 
-  function handleStart() {
-    unlockAudio()
+  function startBreathing() {
     breathCountRef.current = 0
     setBreathCount(0)
     setPhase('breathing')
     scheduleBreathStage('inhale')
+  }
+
+  function handleStart() {
+    unlockAudio()
+    savePrefs(prefs)
+    roundRef.current = 1
+    setRound(1)
+    startBreathing()
   }
 
   function handleRetentionDoubleClick() {
@@ -126,11 +144,44 @@ export default function IceBathBreathwork({ onBack }: Props) {
       {phase === 'idle' && (
         <div className="breathwork-idle">
           <p className="breathwork-title">Ice Bath Breathwork</p>
-          <p className="breathwork-subtitle">{t('breathwork.subtitle', { count: TOTAL_BREATHS })}</p>
+          <div className="settings-options breathwork-prefs">
+            <Stepper
+              label={t('breathwork.rounds')}
+              value={prefs.rounds}
+              range={ROUNDS_RANGE}
+              onChange={(rounds) => setPrefs({ ...prefs, rounds })}
+            />
+            <Stepper
+              label={t('breathwork.breaths')}
+              value={prefs.breaths}
+              range={BREATHS_RANGE}
+              onChange={(breaths) => setPrefs({ ...prefs, breaths })}
+            />
+            <div className="breathwork-pref" role="radiogroup" aria-label={t('breathwork.pace')}>
+              <span>{t('breathwork.pace')}</span>
+              <div className="pace-options">
+                {PACES.map(({ id, label }) => (
+                  <button
+                    key={id}
+                    className={`pace-option${prefs.pace === id ? ' pace-option--selected' : ''}`}
+                    role="radio"
+                    aria-checked={prefs.pace === id}
+                    onClick={() => setPrefs({ ...prefs, pace: id })}
+                  >
+                    {t(label)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
           <button className="btn btn-primary" onClick={handleStart}>
             {t('breathwork.start')}
           </button>
         </div>
+      )}
+
+      {prefs.rounds > 1 && (phase === 'breathing' || phase === 'retention' || phase === 'recovery') && (
+        <p className="breathwork-round">{t('breathwork.round', { round, total: prefs.rounds })}</p>
       )}
 
       {phase === 'breathing' && (
@@ -140,7 +191,7 @@ export default function IceBathBreathwork({ onBack }: Props) {
               className="breath-circle breath-circle--animated"
               style={{
                 transform: breathStage === 'inhale' ? 'scale(1)' : 'scale(0.4)',
-                transitionDuration: `${breathStage === 'inhale' ? INHALE_MS : EXHALE_MS}ms`,
+                transitionDuration: `${PACE_MS[prefs.pace]}ms`,
               }}
             />
             <span className="breath-count">{breathCount}</span>
@@ -175,6 +226,41 @@ export default function IceBathBreathwork({ onBack }: Props) {
           </button>
         </div>
       )}
+    </div>
+  )
+}
+
+interface StepperProps {
+  label: string
+  value: number
+  range: { min: number; max: number; step: number }
+  onChange: (value: number) => void
+}
+
+function Stepper({ label, value, range, onChange }: StepperProps) {
+  const t = useT()
+  return (
+    <div className="breathwork-pref" role="group" aria-label={label}>
+      <span>{label}</span>
+      <div className="stepper">
+        <button
+          className="stepper-button"
+          aria-label={t('breathwork.decrease')}
+          disabled={value <= range.min}
+          onClick={() => onChange(value - range.step)}
+        >
+          −
+        </button>
+        <span className="stepper-value">{value}</span>
+        <button
+          className="stepper-button"
+          aria-label={t('breathwork.increase')}
+          disabled={value >= range.max}
+          onClick={() => onChange(value + range.step)}
+        >
+          +
+        </button>
+      </div>
     </div>
   )
 }
