@@ -10,7 +10,11 @@ import MoodPrompt from './MoodPrompt'
 import { isMoodEnabled, shouldAskMood } from './mood'
 import { useT } from './i18n'
 
-export default function Home() {
+interface Props {
+  onRecordingChange: (recording: boolean) => void
+}
+
+export default function Home({ onRecordingChange }: Props) {
   const t = useT()
   const [refreshKey, setRefreshKey] = useState(0)
   const notesListRef = useRef<NotesListHandle>(null)
@@ -73,7 +77,11 @@ export default function Home() {
         </PullToRefresh>
       </main>
 
-      <Recorder onSaved={() => setRefreshKey((k) => k + 1)} onWrite={handleStartWriting} />
+      <Recorder
+        onSaved={() => setRefreshKey((k) => k + 1)}
+        onWrite={handleStartWriting}
+        onRecordingChange={onRecordingChange}
+      />
 
       {/* No se superpone al editor: espera a que se cierre. */}
       {askingMood && !writingId && <MoodPrompt onClose={() => setAskingMood(false)} />}

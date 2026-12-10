@@ -8,7 +8,8 @@ import { useWakeLock } from './useWakeLock'
 import { extensionFor, pickMimeType } from './audioFormat'
 import { useT, type MessageKey } from './i18n'
 
-type Status = 'idle' | 'recording' | 'saving' | 'error'
+// 'starting': esperando el micrófono, que puede tardar lo que tarde el aviso de permiso.
+type Status = 'idle' | 'starting' | 'recording' | 'saving' | 'error'
 
 function formatDuration(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60)
@@ -19,9 +20,10 @@ function formatDuration(totalSeconds: number): string {
 interface Props {
   onSaved: () => void
   onWrite: () => void
+  onRecordingChange: (recording: boolean) => void
 }
 
-export default function Recorder({ onSaved, onWrite }: Props) {
+export default function Recorder({ onSaved, onWrite, onRecordingChange }: Props) {
   const t = useT()
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<MessageKey | null>(null)
@@ -35,6 +37,9 @@ export default function Recorder({ onSaved, onWrite }: Props) {
   const coordsRef = useRef<Promise<Coords | null> | null>(null)
 
   useWakeLock(status === 'recording')
+
+  const recording = status === 'starting' || status === 'recording'
+  useEffect(() => onRecordingChange(recording), [recording, onRecordingChange])
 
   // Si la app deja de estar visible mientras se graba (pantalla bloqueada,
   // cambio de app), el sistema corta el micrófono. Se cierra la grabación en
@@ -51,6 +56,7 @@ export default function Recorder({ onSaved, onWrite }: Props) {
 
   async function start() {
     setError(null)
+    setStatus('starting')
 
     // Se pide al arrancar para que el GPS tenga toda la grabación para
     // responder, y antes del micrófono para que el aviso de permiso de
@@ -62,6 +68,7 @@ export default function Recorder({ onSaved, onWrite }: Props) {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch {
       setError('recorder.micError')
+      setStatus('idle')
       return
     }
 
@@ -193,7 +200,7 @@ export default function Recorder({ onSaved, onWrite }: Props) {
         {status === 'recording' ? (
           <span className="recorder-listening">{t('recorder.listening')}</span>
         ) : (
-          <button className="write-button" onClick={onWrite} disabled={status === 'saving'} aria-label={t('recorder.write')}>
+          <button className="write-button" onClick={onWrite} disabled={status === 'saving' || status === 'starting'} aria-label={t('recorder.write')}>
             <PencilIcon />
           </button>
         )}

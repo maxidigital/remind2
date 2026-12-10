@@ -11,12 +11,17 @@ const APPS: { id: AppId; label: MessageKey }[] = [
 interface Props {
   current: AppId
   onSwitch: (app: AppId) => void
+  disabled: boolean
 }
 
-export default function AppSwitcher({ current, onSwitch }: Props) {
+export default function AppSwitcher({ current, onSwitch, disabled }: Props) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const switcherRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (disabled) setOpen(false)
+  }, [disabled])
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -30,7 +35,7 @@ export default function AppSwitcher({ current, onSwitch }: Props) {
 
   return (
     <div className="menu app-switcher" ref={switcherRef}>
-      <button className="menu-trigger app-grid-trigger" onClick={() => setOpen((o) => !o)} aria-label="Apps">
+      <button className="menu-trigger app-grid-trigger" onClick={() => setOpen((o) => !o)} disabled={disabled} aria-label="Apps">
         <AppGridIcon />
       </button>
       {open && (

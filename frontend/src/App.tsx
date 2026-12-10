@@ -13,6 +13,8 @@ export default function App() {
   // la confirma; si ya no vale, se pasa al login.
   const [me, setMe] = useState<MeResponse | null>(cachedMe)
   const [app, setApp] = useState<AppId>('notes')
+  // Mientras se graba no se puede salir de las notas: se perdería la grabación.
+  const [recording, setRecording] = useState(false)
   const t = useT()
 
   useEffect(() => {
@@ -45,15 +47,15 @@ export default function App() {
   return (
     <div className="app">
       <header className="header">
-        <Menu email={email} onLogout={handleLogout} showSpreadsheet={app === 'notes'} />
+        <Menu email={email} onLogout={handleLogout} showSpreadsheet={app === 'notes'} disabled={recording} />
         <div className="header-brand" title={email}>
           <img className="header-icon" src="/remind_circle.png" alt="" />
           <img className="header-logo" src="/remind.png" alt="re.mind2" />
         </div>
-        <AppSwitcher current={app} onSwitch={setApp} />
+        <AppSwitcher current={app} onSwitch={setApp} disabled={recording} />
       </header>
 
-      {app === 'notes' ? <Home /> : <Breathwork />}
+      {app === 'notes' ? <Home onRecordingChange={setRecording} /> : <Breathwork />}
     </div>
   )
 }

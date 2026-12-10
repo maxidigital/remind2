@@ -9,8 +9,7 @@ interface Props {
   onClose: () => void
 }
 
-// Se superpone a la pantalla en vez de reemplazarla: así, abrirla en medio de
-// una grabación no la corta.
+// Se superpone a la pantalla en vez de reemplazarla, como el editor de notas.
 export default function Settings({ onClose }: Props) {
   const t = useT()
   const language = useLanguage()

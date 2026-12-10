@@ -9,9 +9,10 @@ interface Props {
   onLogout: () => void
   /** La planilla es de las notas: las otras apps no la muestran. */
   showSpreadsheet: boolean
+  disabled: boolean
 }
 
-export default function Menu({ email, onLogout, showSpreadsheet }: Props) {
+export default function Menu({ email, onLogout, showSpreadsheet, disabled }: Props) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
@@ -19,6 +20,10 @@ export default function Menu({ email, onLogout, showSpreadsheet }: Props) {
   const [spreadsheetLoading, setSpreadsheetLoading] = useState(false)
   const [spreadsheetUrl, setSpreadsheetUrl] = useState<string | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (disabled) setOpen(false)
+  }, [disabled])
 
   // Precachear la URL apenas se monta el menú (no hace falta esperar a que
   // se abra), para que el click de "Ver planilla" casi siempre la tenga
@@ -84,7 +89,7 @@ export default function Menu({ email, onLogout, showSpreadsheet }: Props) {
 
   return (
     <div className="menu" ref={menuRef}>
-      <button className="menu-trigger" onClick={() => setOpen((o) => !o)} aria-label={t('menu.label')}>
+      <button className="menu-trigger" onClick={() => setOpen((o) => !o)} disabled={disabled} aria-label={t('menu.label')}>
         <HamburgerIcon />
       </button>
       {open && (

@@ -153,6 +153,11 @@ body {
   padding: 0.5rem;
 }
 
+.menu-trigger:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
 .menu-dropdown {
   position: absolute;
   top: calc(100% + 0.25rem);
