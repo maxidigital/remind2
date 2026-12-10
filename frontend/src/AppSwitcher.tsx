@@ -1,11 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { useT } from './i18n'
+import { useT, type MessageKey } from './i18n'
+
+export type AppId = 'notes' | 'breathwork'
+
+const APPS: { id: AppId; label: MessageKey }[] = [
+  { id: 'notes', label: 'switcher.notes' },
+  { id: 'breathwork', label: 'switcher.breathwork' },
+]
 
 interface Props {
-  onOpenBreathwork: () => void
+  current: AppId
+  onSwitch: (app: AppId) => void
 }
 
-export default function AppSwitcher({ onOpenBreathwork }: Props) {
+export default function AppSwitcher({ current, onSwitch }: Props) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const switcherRef = useRef<HTMLDivElement>(null)
@@ -27,18 +35,19 @@ export default function AppSwitcher({ onOpenBreathwork }: Props) {
       </button>
       {open && (
         <div className="menu-dropdown">
-          <button className="menu-item menu-item--active" onClick={() => setOpen(false)}>
-            {t('switcher.notes')}
-          </button>
-          <button
-            className="menu-item"
-            onClick={() => {
-              setOpen(false)
-              onOpenBreathwork()
-            }}
-          >
-            Breathwork
-          </button>
+          {APPS.map(({ id, label }) => (
+            <button
+              key={id}
+              className={`menu-item${id === current ? ' menu-item--active' : ''}`}
+              aria-current={id === current ? 'page' : undefined}
+              onClick={() => {
+                setOpen(false)
+                onSwitch(id)
+              }}
+            >
+              {t(label)}
+            </button>
+          ))}
         </div>
       )}
     </div>

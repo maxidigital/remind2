@@ -102,7 +102,6 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(140px + env(safe-area-inset-bottom));
 }
 
 .header {
@@ -209,7 +208,7 @@ body {
 
 .notes-area {
   flex: 1;
-  padding: 0 1rem;
+  padding: 0 1rem calc(140px + env(safe-area-inset-bottom));
 }
 
 .pull-indicator {
@@ -1105,7 +1104,7 @@ body {
 }
 
 .breathwork {
-  min-height: 100dvh;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1118,7 +1117,7 @@ body {
 
 .breathwork-back {
   position: absolute;
-  top: calc(0.6rem + env(safe-area-inset-top));
+  top: 0.6rem;
   left: 1.25rem;
   display: flex;
   align-items: center;

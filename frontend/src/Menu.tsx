@@ -7,9 +7,11 @@ import { useT } from './i18n'
 interface Props {
   email: string
   onLogout: () => void
+  /** La planilla es de las notas: las otras apps no la muestran. */
+  showSpreadsheet: boolean
 }
 
-export default function Menu({ email, onLogout }: Props) {
+export default function Menu({ email, onLogout, showSpreadsheet }: Props) {
   const t = useT()
   const [open, setOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
@@ -23,10 +25,11 @@ export default function Menu({ email, onLogout }: Props) {
   // lista y pueda abrir la ventana ya con destino, en un solo paso
   // sincrónico — ver por qué en el comentario de handleOpenSpreadsheet.
   useEffect(() => {
+    if (!showSpreadsheet) return
     fetchSpreadsheetUrl()
       .then(setSpreadsheetUrl)
       .catch(() => {})
-  }, [])
+  }, [showSpreadsheet])
 
   async function handleOpenSpreadsheet() {
     setOpen(false)
@@ -86,9 +89,11 @@ export default function Menu({ email, onLogout }: Props) {
       </button>
       {open && (
         <div className="menu-dropdown">
-          <button className="menu-item" onClick={handleOpenSpreadsheet} disabled={spreadsheetLoading}>
-            {t('menu.openSpreadsheet')}
-          </button>
+          {showSpreadsheet && (
+            <button className="menu-item" onClick={handleOpenSpreadsheet} disabled={spreadsheetLoading}>
+              {t('menu.openSpreadsheet')}
+            </button>
+          )}
           <button
             className="menu-item"
             onClick={() => {

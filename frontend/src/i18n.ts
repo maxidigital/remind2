@@ -51,6 +51,7 @@ const es = {
   'push.changeFailed': 'No se pudieron cambiar las notificaciones. Probá de nuevo.',
 
   'switcher.notes': 'Mis notas',
+  'switcher.breathwork': 'Breathwork',
 
   'notes.loading': 'Cargando notas…',
   'notes.empty': 'Grabá tu primera nota 🎙️',
@@ -178,6 +179,7 @@ const en: Record<MessageKey, string> = {
   'push.changeFailed': "Couldn't change notifications. Please try again.",
 
   'switcher.notes': 'My notes',
+  'switcher.breathwork': 'Breathwork',
 
   'notes.loading': 'Loading notes…',
   'notes.empty': 'Record your first note 🎙️',

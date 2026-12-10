@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { logout, saveTextNote } from './api'
+import { saveTextNote } from './api'
 import Recorder from './Recorder'
 import NotesList, { type NotesListHandle } from './NotesList'
 import PullToRefresh from './PullToRefresh'
-import Menu from './Menu'
-import AppSwitcher from './AppSwitcher'
 import { newId, startAutoRetry } from './offlineQueue'
 import RichTextEditor from './RichTextEditor'
 import { requestCoords, settleCoords, type Coords } from './location'
@@ -12,13 +10,7 @@ import MoodPrompt from './MoodPrompt'
 import { isMoodEnabled, shouldAskMood } from './mood'
 import { useT } from './i18n'
 
-interface Props {
-  email: string
-  onLoggedOut: () => void
-  onOpenBreathwork: () => void
-}
-
-export default function Home({ email, onLoggedOut, onOpenBreathwork }: Props) {
+export default function Home() {
   const t = useT()
   const [refreshKey, setRefreshKey] = useState(0)
   const notesListRef = useRef<NotesListHandle>(null)
@@ -73,22 +65,8 @@ export default function Home({ email, onLoggedOut, onOpenBreathwork }: Props) {
     setRefreshKey((k) => k + 1)
   }
 
-  async function handleLogout() {
-    await logout()
-    onLoggedOut()
-  }
-
   return (
-    <div className="app">
-      <header className="header">
-        <Menu email={email} onLogout={handleLogout} />
-        <div className="header-brand" title={email}>
-          <img className="header-icon" src="/remind_circle.png" alt="" />
-          <img className="header-logo" src="/remind.png" alt="re.mind2" />
-        </div>
-        <AppSwitcher onOpenBreathwork={onOpenBreathwork} />
-      </header>
-
+    <>
       <main className="notes-area">
         <PullToRefresh onRefresh={handlePullRefresh}>
           <NotesList ref={notesListRef} refreshKey={refreshKey} />
@@ -108,6 +86,6 @@ export default function Home({ email, onLoggedOut, onOpenBreathwork }: Props) {
           onCancel={() => setWritingId(null)}
         />
       )}
-    </div>
+    </>
   )
 }
