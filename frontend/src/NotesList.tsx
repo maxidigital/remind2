@@ -4,6 +4,7 @@ import { usePendingQueue, retryItem, discardItem, subscribe, type QueueItem } fr
 import { cachedNotes, cacheNotes } from './cache'
 import NoteCard from './NoteCard'
 import PendingNoteRow from './PendingNoteRow'
+import { currentLocale, useT, type MessageKey } from './i18n'
 
 interface Props {
   refreshKey: number
@@ -18,7 +19,7 @@ function capitalize(s: string): string {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
-function dayLabelOf(rawDate: string): string {
+function dayLabelOf(rawDate: string, t: (key: MessageKey) => string): string {
   const date = new Date(rawDate)
   if (Number.isNaN(date.getTime())) {
     return rawDate
@@ -28,11 +29,12 @@ function dayLabelOf(rawDate: string): string {
   const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
   const diffDays = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000)
 
-  if (diffDays === 0) return 'Hoy'
-  if (diffDays === 1) return 'Ayer'
+  if (diffDays === 0) return t('notes.today')
+  if (diffDays === 1) return t('notes.yesterday')
 
-  const weekday = capitalize(date.toLocaleDateString('es-AR', { weekday: 'short' }))
-  const dayMonth = date.toLocaleDateString('es-AR', {
+  const locale = currentLocale()
+  const weekday = capitalize(date.toLocaleDateString(locale, { weekday: 'short' }))
+  const dayMonth = date.toLocaleDateString(locale, {
     day: 'numeric',
     month: 'long',
     year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined,
@@ -50,6 +52,7 @@ export interface NotesListHandle {
 }
 
 const NotesList = forwardRef<NotesListHandle, Props>(function NotesList({ refreshKey }, ref) {
+  const t = useT()
   // Se arranca con las notas guardadas y se reemplazan cuando llega la respuesta.
   const [notes, setNotes] = useState<NoteEntry[] | null>(cachedNotes)
   const [expandedRow, setExpandedRow] = useState<number | null>(null)
@@ -124,11 +127,11 @@ const NotesList = forwardRef<NotesListHandle, Props>(function NotesList({ refres
   }
 
   if (notes === null) {
-    return <p className="notes-status">Cargando notas…</p>
+    return <p className="notes-status">{t('notes.loading')}</p>
   }
 
   if (notes.length === 0 && pending.length === 0) {
-    return <p className="notes-status">Grabá tu primera nota 🎙️</p>
+    return <p className="notes-status">{t('notes.empty')}</p>
   }
 
   const merged: MergedItem[] = [
@@ -150,7 +153,7 @@ const NotesList = forwardRef<NotesListHandle, Props>(function NotesList({ refres
                 className={`day-separator${collapsed ? ' day-separator--collapsed' : ''}`}
                 onClick={() => toggleDay(dayKey)}
               >
-                {dayLabelOf(entry.date)}
+                {dayLabelOf(entry.date, t)}
               </li>
             )}
             {!collapsed &&

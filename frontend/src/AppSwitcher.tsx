@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
+import { useT } from './i18n'
 
 interface Props {
   onOpenBreathwork: () => void
 }
 
 export default function AppSwitcher({ onOpenBreathwork }: Props) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const switcherRef = useRef<HTMLDivElement>(null)
 
@@ -26,7 +28,7 @@ export default function AppSwitcher({ onOpenBreathwork }: Props) {
       {open && (
         <div className="menu-dropdown">
           <button className="menu-item menu-item--active" onClick={() => setOpen(false)}>
-            Mis notas
+            {t('switcher.notes')}
           </button>
           <button
             className="menu-item"

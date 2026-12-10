@@ -4,13 +4,14 @@ import { AudioLevelMonitor } from './audioLevel'
 import { extensionFor, pickMimeType } from './audioFormat'
 import { requestCoords, settleCoords } from './location'
 import { markMoodAnswered, snoozeMood } from './mood'
+import { useT, type MessageKey } from './i18n'
 
-const MOODS = [
-  { value: 1, face: '😞', label: 'Muy mal' },
-  { value: 2, face: '🙁', label: 'Mal' },
-  { value: 3, face: '😐', label: 'Normal' },
-  { value: 4, face: '🙂', label: 'Bien' },
-  { value: 5, face: '😄', label: 'Muy bien' },
+const MOODS: { value: number; face: string; label: MessageKey }[] = [
+  { value: 1, face: '😞', label: 'mood.veryBad' },
+  { value: 2, face: '🙁', label: 'mood.bad' },
+  { value: 3, face: '😐', label: 'mood.neutral' },
+  { value: 4, face: '🙂', label: 'mood.good' },
+  { value: 5, face: '😄', label: 'mood.veryGood' },
 ]
 
 type VoiceStatus = 'idle' | 'recording' | 'transcribing'
@@ -20,11 +21,12 @@ interface Props {
 }
 
 export default function MoodPrompt({ onClose }: Props) {
+  const t = useT()
   const [mood, setMood] = useState<number | null>(null)
   const [comment, setComment] = useState('')
   const [voice, setVoice] = useState<VoiceStatus>('idle')
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<MessageKey | null>(null)
   // Se pide al mostrar la pregunta, para que esté lista al guardar. Con
   // inicialización perezosa: `useRef(requestCoords())` la pediría en cada render.
   const [coords] = useState(requestCoords)
@@ -68,7 +70,7 @@ export default function MoodPrompt({ onClose }: Props) {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch {
-      setError('No se pudo acceder al micrófono.')
+      setError('recorder.micError')
       return
     }
 
@@ -91,7 +93,7 @@ export default function MoodPrompt({ onClose }: Props) {
     const hadSound = audioLevelRef.current?.hadSound() ?? true
     releaseMic()
     if (!hadSound) {
-      setError('No se escuchó nada. Probá de nuevo.')
+      setError('mood.noSound')
       setVoice('idle')
       return
     }
@@ -105,10 +107,10 @@ export default function MoodPrompt({ onClose }: Props) {
         // Se suma a lo ya escrito: se puede escribir y dictar, o dictar varias veces.
         setComment((current) => (current.trim() ? `${current.trimEnd()} ${text}` : text))
       } else {
-        setError('No se entendió lo que dijiste. Probá de nuevo.')
+        setError('mood.notUnderstood')
       }
     } catch {
-      setError('No se pudo transcribir. Probá de nuevo o escribilo.')
+      setError('mood.transcribeFailed')
     }
     setVoice('idle')
   }
@@ -128,7 +130,7 @@ export default function MoodPrompt({ onClose }: Props) {
       onClose()
     } catch {
       // No se marca como respondida: queda abierta para reintentar.
-      setError('No se pudo guardar. Probá de nuevo.')
+      setError('common.saveFailed')
       setSaving(false)
     }
   }
@@ -140,16 +142,16 @@ export default function MoodPrompt({ onClose }: Props) {
 
   return (
     <div className="confirm-backdrop">
-      <div className="confirm-dialog mood-dialog" role="dialog" aria-modal="true" aria-label="¿Cómo estás?">
-        <p>¿Cómo estás?</p>
+      <div className="confirm-dialog mood-dialog" role="dialog" aria-modal="true" aria-label={t('mood.question')}>
+        <p>{t('mood.question')}</p>
         <div className="mood-faces">
           {MOODS.map(({ value, face, label }) => (
             <button
               key={value}
               className={`mood-face${mood === value ? ' mood-face--selected' : ''}`}
-              aria-label={label}
+              aria-label={t(label)}
               aria-pressed={mood === value}
-              title={label}
+              title={t(label)}
               disabled={saving}
               onClick={() => setMood(value)}
             >
@@ -161,7 +163,7 @@ export default function MoodPrompt({ onClose }: Props) {
           <textarea
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            placeholder={voice === 'transcribing' ? 'Transcribiendo…' : '¿Querés contar algo? (opcional)'}
+            placeholder={voice === 'transcribing' ? t('mood.transcribing') : t('mood.commentPlaceholder')}
             rows={3}
             disabled={busy}
           />
@@ -169,18 +171,18 @@ export default function MoodPrompt({ onClose }: Props) {
             className={`mood-mic${voice === 'recording' ? ' mood-mic--recording' : ''}`}
             onClick={handleMic}
             disabled={saving || voice === 'transcribing'}
-            aria-label={voice === 'recording' ? 'Terminar mensaje de voz' : 'Dictar un mensaje de voz'}
-            title={voice === 'recording' ? 'Terminar' : 'Dictar'}
+            aria-label={voice === 'recording' ? t('mood.stopDictatingLabel') : t('mood.dictateLabel')}
+            title={voice === 'recording' ? t('mood.stopDictating') : t('mood.dictate')}
           >
             {voice === 'recording' ? <StopIcon /> : <MicIcon />}
           </button>
         </div>
         {error && <p className="mood-error">{error}</p>}
         <button className="btn btn-primary mood-save" onClick={handleSave} disabled={mood === null || busy}>
-          {saving ? 'Guardando…' : 'Guardar'}
+          {saving ? t('common.saving') : t('common.save')}
         </button>
         <button className="mood-snooze" onClick={handleSnooze} disabled={busy}>
-          Ahora no
+          {t('mood.notNow')}
         </button>
       </div>
     </div>

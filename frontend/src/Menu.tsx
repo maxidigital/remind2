@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import AboutDialog from './AboutDialog'
+import Settings from './Settings'
 import { fetchSpreadsheetUrl } from './api'
+import { useT, type MessageKey } from './i18n'
 import { isLocationEnabled, setLocationEnabled } from './location'
 import { isMoodEnabled, setMoodEnabled } from './mood'
 import { disablePush, enablePush, isPushEnabled, isPushSupported } from './push'
@@ -21,14 +23,16 @@ function getInitialTheme(): Theme {
 }
 
 export default function Menu({ email, onLogout }: Props) {
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [aboutOpen, setAboutOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
   const [locationOn, setLocationOn] = useState(isLocationEnabled)
   const [moodOn, setMoodOn] = useState(isMoodEnabled)
   const [pushOn, setPushOn] = useState(false)
   const [pushBusy, setPushBusy] = useState(false)
-  const [notice, setNotice] = useState<string | null>(null)
+  const [notice, setNotice] = useState<MessageKey | null>(null)
 
   useEffect(() => {
     isPushEnabled()
@@ -48,7 +52,7 @@ export default function Menu({ email, onLogout }: Props) {
       await disablePush()
       setPushOn(false)
     } catch {
-      setNotice('No se pudieron desactivar las notificaciones. Probá de nuevo desde el menú.')
+      setNotice('push.disableFailed')
     } finally {
       setPushBusy(false)
     }
@@ -57,10 +61,7 @@ export default function Menu({ email, onLogout }: Props) {
   async function handleTogglePush() {
     setOpen(false)
     if (!isPushSupported()) {
-      setNotice(
-        'Este navegador no permite notificaciones. En iPhone, agregá la app a la pantalla de inicio ' +
-          '(Compartir → Agregar a inicio), abrila desde ahí y activalas de nuevo.',
-      )
+      setNotice('push.unsupported')
       return
     }
     setPushBusy(true)
@@ -70,12 +71,12 @@ export default function Menu({ email, onLogout }: Props) {
         setPushOn(false)
       } else if ((await enablePush()) === 'enabled') {
         setPushOn(true)
-        setNotice('Notificaciones activadas. Te tiene que llegar una de prueba ahora.')
+        setNotice('push.enabled')
       } else {
-        setNotice('El permiso de notificaciones está bloqueado. Habilitalo en los ajustes del teléfono para esta app.')
+        setNotice('push.blocked')
       }
     } catch {
-      setNotice('No se pudieron cambiar las notificaciones. Probá de nuevo.')
+      setNotice('push.changeFailed')
     } finally {
       setPushBusy(false)
     }
@@ -152,7 +153,7 @@ export default function Menu({ email, onLogout }: Props) {
 
   return (
     <div className="menu" ref={menuRef}>
-      <button className="menu-trigger" onClick={() => setOpen((o) => !o)} aria-label="Menú">
+      <button className="menu-trigger" onClick={() => setOpen((o) => !o)} aria-label={t('menu.label')}>
         <HamburgerIcon />
       </button>
       {open && (
@@ -161,7 +162,7 @@ export default function Menu({ email, onLogout }: Props) {
             className="menu-item"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
           >
-            {theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}
+            {theme === 'dark' ? t('menu.lightMode') : t('menu.darkMode')}
           </button>
           <button
             className="menu-item"
@@ -170,25 +171,34 @@ export default function Menu({ email, onLogout }: Props) {
               setLocationOn(!locationOn)
             }}
           >
-            {locationOn ? 'No guardar ubicación' : 'Guardar ubicación'}
+            {locationOn ? t('menu.locationOff') : t('menu.locationOn')}
           </button>
           <button
             className="menu-item"
             onClick={handleToggleMood}
             disabled={pushBusy}
           >
-            {moodOn ? 'No preguntar cómo estoy' : 'Preguntar cómo estoy'}
+            {moodOn ? t('menu.moodOff') : t('menu.moodOn')}
           </button>
           {moodOn && (
             <button className="menu-item" onClick={handleTogglePush} disabled={pushBusy}>
-              {pushOn ? 'Desactivar notificaciones' : 'Activar notificaciones'}
+              {pushOn ? t('menu.pushOff') : t('menu.pushOn')}
             </button>
           )}
           <button className="menu-item" onClick={handleOpenSpreadsheet} disabled={spreadsheetLoading}>
-            Abrir planilla
+            {t('menu.openSpreadsheet')}
+          </button>
+          <button
+            className="menu-item"
+            onClick={() => {
+              setSettingsOpen(true)
+              setOpen(false)
+            }}
+          >
+            {t('menu.settings')}
           </button>
           <button className="menu-item menu-item--danger" onClick={onLogout}>
-            Salir
+            {t('menu.logout')}
           </button>
           <div className="menu-divider" />
           <button
@@ -198,18 +208,19 @@ export default function Menu({ email, onLogout }: Props) {
               setOpen(false)
             }}
           >
-            Acerca de...
+            {t('menu.about')}
           </button>
         </div>
       )}
       {aboutOpen && <AboutDialog email={email} onClose={() => setAboutOpen(false)} />}
+      {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} />}
       {notice && (
         <div className="confirm-backdrop" onClick={() => setNotice(null)}>
           <div className="confirm-dialog" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            <p>{notice}</p>
+            <p>{t(notice)}</p>
             <div className="confirm-buttons">
               <button className="confirm-cancel" onClick={() => setNotice(null)}>
-                Entendido
+                {t('common.gotIt')}
               </button>
             </div>
           </div>

@@ -10,6 +10,7 @@ import RichTextEditor from './RichTextEditor'
 import { requestCoords, settleCoords, type Coords } from './location'
 import MoodPrompt from './MoodPrompt'
 import { isMoodEnabled, shouldAskMood } from './mood'
+import { useT } from './i18n'
 
 interface Props {
   email: string
@@ -18,6 +19,7 @@ interface Props {
 }
 
 export default function Home({ email, onLoggedOut, onOpenBreathwork }: Props) {
+  const t = useT()
   const [refreshKey, setRefreshKey] = useState(0)
   const notesListRef = useRef<NotesListHandle>(null)
   // Id de la nota escrita en curso: se fija al abrir el editor y se reusa en
@@ -100,7 +102,7 @@ export default function Home({ email, onLoggedOut, onOpenBreathwork }: Props) {
 
       {writingId && (
         <RichTextEditor
-          title="Nueva nota"
+          title={t('editor.newNote')}
           initialMarkdown=""
           onSave={handleSaveWritten}
           onCancel={() => setWritingId(null)}

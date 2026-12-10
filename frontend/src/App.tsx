@@ -4,6 +4,7 @@ import { cachedMe, cacheMe, clearCache } from './cache'
 import Login from './Login'
 import Home from './Home'
 import Breathwork from './Breathwork'
+import { useT } from './i18n'
 
 type View = 'notes' | 'breathwork'
 
@@ -12,6 +13,7 @@ export default function App() {
   // la confirma; si ya no vale, se pasa al login.
   const [me, setMe] = useState<MeResponse | null>(cachedMe)
   const [view, setView] = useState<View>('notes')
+  const t = useT()
 
   useEffect(() => {
     fetchMe()
@@ -24,7 +26,7 @@ export default function App() {
   }, [])
 
   if (me === null) {
-    return <div className="screen-center">Cargando…</div>
+    return <div className="screen-center">{t('app.loading')}</div>
   }
 
   if (!me.authenticated) {

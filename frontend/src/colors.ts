@@ -1,4 +1,4 @@
-export const NOTE_COLORS: { name: string; value: string }[] = [
+export const NOTE_COLORS = [
   { name: 'coral', value: '#FF4D5A' },
   { name: 'orange', value: '#FF8A3D' },
   { name: 'yellow', value: '#F5D90A' },
@@ -8,4 +8,4 @@ export const NOTE_COLORS: { name: string; value: string }[] = [
   { name: 'blue', value: '#3D8BFF' },
   { name: 'violet', value: '#7C3AED' },
   { name: 'fuchsia', value: '#DB2777' },
-]
+] as const

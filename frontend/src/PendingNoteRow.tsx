@@ -1,12 +1,13 @@
 import type { QueueItem } from './offlineQueue'
 import { formatTime } from './time'
+import { useT, type MessageKey } from './i18n'
 
-function labelFor(item: QueueItem): string {
-  if (item.blockedReason === 'AUTH_EXPIRED') return 'Sesión expirada'
-  if (item.blockedReason === 'TOO_LARGE') return 'Nota muy larga'
-  if (item.blockedReason === 'UNREADABLE') return 'Audio dañado'
-  if (item.status === 'blocked') return 'No se pudo subir'
-  return 'Audio pendiente'
+function labelFor(item: QueueItem): MessageKey {
+  if (item.blockedReason === 'AUTH_EXPIRED') return 'pending.sessionExpired'
+  if (item.blockedReason === 'TOO_LARGE') return 'pending.tooLong'
+  if (item.blockedReason === 'UNREADABLE') return 'pending.damaged'
+  if (item.status === 'blocked') return 'pending.uploadFailed'
+  return 'pending.waiting'
 }
 
 interface Props {
@@ -16,17 +17,18 @@ interface Props {
 }
 
 export default function PendingNoteRow({ item, onRetry, onDiscard }: Props) {
+  const t = useT()
   const blocked = item.status === 'blocked'
   return (
     <li className={`note-card-wrapper pending-row${blocked ? ' pending-row--blocked' : ''}`}>
       <div className="note-card pending-card">
         <span className="note-time">{formatTime(item.createdAt)}</span>
         <SoundWaveIcon />
-        <span className="pending-label">{labelFor(item)}</span>
+        <span className="pending-label">{t(labelFor(item))}</span>
         {blocked && (
           <span className="pending-actions">
-            <button onClick={() => onRetry(item.id)}>Reintentar</button>
-            <button onClick={() => onDiscard(item.id)}>Descartar</button>
+            <button onClick={() => onRetry(item.id)}>{t('pending.retry')}</button>
+            <button onClick={() => onDiscard(item.id)}>{t('pending.discard')}</button>
           </span>
         )}
       </div>

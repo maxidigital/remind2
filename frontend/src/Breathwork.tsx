@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import IceBathBreathwork from './IceBathBreathwork'
+import { useT } from './i18n'
 
 interface Routine {
   id: string
@@ -13,6 +14,7 @@ interface Props {
 }
 
 export default function Breathwork({ onBack }: Props) {
+  const t = useT()
   const [routineId, setRoutineId] = useState<string | null>(null)
 
   if (routineId === 'ice-bath') {
@@ -21,7 +23,7 @@ export default function Breathwork({ onBack }: Props) {
 
   return (
     <div className="breathwork">
-      <button className="breathwork-back" onClick={onBack} aria-label="Volver">
+      <button className="breathwork-back" onClick={onBack} aria-label={t('common.back')}>
         <BackIcon />
       </button>
 

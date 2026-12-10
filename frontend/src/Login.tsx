@@ -1,10 +1,13 @@
+import { useT } from './i18n'
+
 export default function Login() {
+  const t = useT()
   return (
     <div className="screen-center login">
       <h1>re.mind2</h1>
-      <p>Grabá una nota de voz y se transcribe y guarda sola.</p>
+      <p>{t('login.tagline')}</p>
       <a href="/login" className="btn btn-primary">
-        Iniciar sesión con Google
+        {t('login.signIn')}
       </a>
     </div>
   )

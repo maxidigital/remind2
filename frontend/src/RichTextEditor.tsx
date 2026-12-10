@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ConfirmDialog from './ConfirmDialog'
 import { domToMarkdown, markdownToHtml } from './richText'
+import { useT, type MessageKey } from './i18n'
 
 interface Tool {
   id: string
-  label: string
+  label: MessageKey
   content: React.ReactNode
   isActive: () => boolean
   run: () => void
@@ -16,7 +17,7 @@ function inHeading(): boolean {
 }
 
 // Formato de caracteres y listas: comandos que el navegador prende y apaga solo.
-function toggleTool(command: string, label: string, content: React.ReactNode): Tool {
+function toggleTool(command: string, label: MessageKey, content: React.ReactNode): Tool {
   return {
     id: command,
     label,
@@ -30,7 +31,7 @@ function toggleTool(command: string, label: string, content: React.ReactNode): T
 
 // Títulos: formatBlock no se apaga solo, así que tocar el botón del título
 // que ya está puesto vuelve la línea a texto normal.
-function headingTool(tag: 'h1' | 'h2', label: string, content: React.ReactNode): Tool {
+function headingTool(tag: 'h1' | 'h2', label: MessageKey, content: React.ReactNode): Tool {
   const isActive = () => document.queryCommandValue('formatBlock').toLowerCase() === tag
   return {
     id: tag,
@@ -42,13 +43,13 @@ function headingTool(tag: 'h1' | 'h2', label: string, content: React.ReactNode):
 }
 
 const TOOLS: Tool[] = [
-  headingTool('h1', 'Título', <span className="editor-tool-h1">T</span>),
-  headingTool('h2', 'Subtítulo', <span className="editor-tool-h2">T</span>),
-  toggleTool('bold', 'Negrita', <b>B</b>),
-  toggleTool('italic', 'Cursiva', <i>I</i>),
-  toggleTool('strikeThrough', 'Tachado', <s>S</s>),
-  toggleTool('insertUnorderedList', 'Lista con viñetas', <BulletListIcon />),
-  toggleTool('insertOrderedList', 'Lista numerada', <NumberedListIcon />),
+  headingTool('h1', 'editor.heading', <span className="editor-tool-h1">T</span>),
+  headingTool('h2', 'editor.subheading', <span className="editor-tool-h2">T</span>),
+  toggleTool('bold', 'editor.bold', <b>B</b>),
+  toggleTool('italic', 'editor.italic', <i>I</i>),
+  toggleTool('strikeThrough', 'editor.strike', <s>S</s>),
+  toggleTool('insertUnorderedList', 'editor.bulletList', <BulletListIcon />),
+  toggleTool('insertOrderedList', 'editor.numberedList', <NumberedListIcon />),
 ]
 
 function activeTools(): Set<string> {
@@ -64,6 +65,7 @@ interface Props {
 }
 
 export default function RichTextEditor({ title, initialMarkdown, onSave, onCancel }: Props) {
+  const t = useT()
   const overlayRef = useRef<HTMLDivElement>(null)
   const editorRef = useRef<HTMLDivElement>(null)
   // initialMarkdown tal como lo devuelve el editor sin tocar nada, para saber
@@ -72,7 +74,7 @@ export default function RichTextEditor({ title, initialMarkdown, onSave, onCance
   const [active, setActive] = useState<Set<string>>(new Set())
   const [markdown, setMarkdown] = useState(initialMarkdown)
   const [saving, setSaving] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<MessageKey | null>(null)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
 
   useEffect(() => {
@@ -162,7 +164,7 @@ export default function RichTextEditor({ title, initialMarkdown, onSave, onCance
     try {
       await onSave(result)
     } catch {
-      setError('No se pudo guardar. Probá de nuevo.')
+      setError('common.saveFailed')
       setSaving(false)
     }
   }
@@ -173,11 +175,11 @@ export default function RichTextEditor({ title, initialMarkdown, onSave, onCance
     <div className="editor-overlay" ref={overlayRef} role="dialog" aria-modal="true" aria-label={title}>
       <header className="editor-header">
         <button className="editor-cancel" onClick={handleCancel} disabled={saving}>
-          Cancelar
+          {t('common.cancel')}
         </button>
         <span className="editor-title">{title}</span>
         <button className="editor-save" onClick={handleSave} disabled={saving || isEmpty}>
-          {saving ? 'Guardando…' : 'Guardar'}
+          {saving ? t('common.saving') : t('common.save')}
         </button>
       </header>
 
@@ -186,7 +188,7 @@ export default function RichTextEditor({ title, initialMarkdown, onSave, onCance
           <button
             key={tool.id}
             className={`editor-tool${active.has(tool.id) ? ' editor-tool--active' : ''}`}
-            aria-label={tool.label}
+            aria-label={t(tool.label)}
             aria-pressed={active.has(tool.id)}
             // Sin esto el toque le saca el foco (y la selección) al editor
             // antes de que llegue el click, y el comando no tiene a qué aplicarse.
@@ -199,22 +201,22 @@ export default function RichTextEditor({ title, initialMarkdown, onSave, onCance
         ))}
       </div>
 
-      {error && <p className="editor-error">{error}</p>}
+      {error && <p className="editor-error">{t(error)}</p>}
 
       <div
         ref={editorRef}
         className={`editor-content rich-text${isEmpty ? ' editor-content--empty' : ''}`}
         contentEditable={!saving}
         suppressContentEditableWarning
-        data-placeholder="Escribí tu nota…"
+        data-placeholder={t('editor.placeholder')}
         onInput={() => setMarkdown(readMarkdown())}
         onPaste={handlePaste}
       />
 
       {confirmDiscard && (
         <ConfirmDialog
-          message="¿Descartar lo que escribiste?"
-          confirmLabel="Descartar"
+          message={t('editor.discardQuestion')}
+          confirmLabel={t('editor.discard')}
           onConfirm={onCancel}
           onCancel={() => setConfirmDiscard(false)}
         />

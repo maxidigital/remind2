@@ -6,6 +6,7 @@ import { AudioLevelMonitor } from './audioLevel'
 import { requestCoords, settleCoords, type Coords } from './location'
 import { useWakeLock } from './useWakeLock'
 import { extensionFor, pickMimeType } from './audioFormat'
+import { useT, type MessageKey } from './i18n'
 
 type Status = 'idle' | 'recording' | 'saving' | 'error'
 
@@ -21,8 +22,9 @@ interface Props {
 }
 
 export default function Recorder({ onSaved, onWrite }: Props) {
+  const t = useT()
   const [status, setStatus] = useState<Status>('idle')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<MessageKey | null>(null)
   const [showEmpty, setShowEmpty] = useState(false)
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
@@ -59,7 +61,7 @@ export default function Recorder({ onSaved, onWrite }: Props) {
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true })
     } catch {
-      setError('No se pudo acceder al micrófono')
+      setError('recorder.micError')
       return
     }
 
@@ -150,26 +152,26 @@ export default function Recorder({ onSaved, onWrite }: Props) {
 
       if (err instanceof SaveNoteError && err.status === 413) {
         if (queueId) await markBlocked(queueId, 'TOO_LARGE')
-        setError('La nota es muy larga para subirla. Grabá una más corta.')
+        setError('recorder.tooLong')
         setStatus('error')
         return
       }
 
       if (err instanceof SaveNoteError && err.status === 422) {
         if (queueId) await markBlocked(queueId, 'UNREADABLE')
-        setError('La grabación quedó dañada y no se pudo transcribir.')
+        setError('recorder.damaged')
         setStatus('error')
         return
       }
 
       if (err instanceof SaveNoteError && err.status === 401) {
         if (queueId) await markBlocked(queueId, 'AUTH_EXPIRED')
-        setError('Tu sesión expiró. Volvé a iniciar sesión.')
+        setError('recorder.sessionExpired')
         setStatus('error')
         return
       }
 
-      setError('No se pudo guardar la nota. Se reintentará más tarde.')
+      setError('recorder.saveFailed')
       setStatus('error')
     } finally {
       if (queueId) clearInFlight(queueId)
@@ -186,12 +188,12 @@ export default function Recorder({ onSaved, onWrite }: Props) {
 
   return (
     <div className="recorder">
-      {error && <p className="recorder-error">{error}</p>}
+      {error && <p className="recorder-error">{t(error)}</p>}
       <div className="recorder-row">
         {status === 'recording' ? (
-          <span className="recorder-listening">Escuchando</span>
+          <span className="recorder-listening">{t('recorder.listening')}</span>
         ) : (
-          <button className="write-button" onClick={onWrite} disabled={status === 'saving'} aria-label="Escribir nota">
+          <button className="write-button" onClick={onWrite} disabled={status === 'saving'} aria-label={t('recorder.write')}>
             <PencilIcon />
           </button>
         )}
@@ -199,13 +201,13 @@ export default function Recorder({ onSaved, onWrite }: Props) {
           className={`record-button record-button--${status}`}
           onClick={handleClick}
           disabled={status === 'saving'}
-          aria-label={status === 'recording' ? 'Detener grabación' : 'Grabar nota'}
+          aria-label={status === 'recording' ? t('recorder.stop') : t('recorder.record')}
         >
           <MicIcon />
         </button>
         <span className="recorder-timer">{status === 'recording' && formatDuration(elapsedSeconds)}</span>
       </div>
-      <span className="recorder-label">{status === 'error' && 'Tocá para reintentar'}</span>
+      <span className="recorder-label">{status === 'error' && t('recorder.tapToRetry')}</span>
       {showEmpty && <EmptyRecordingDialog onClose={() => setShowEmpty(false)} />}
     </div>
   )

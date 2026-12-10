@@ -5,6 +5,7 @@ import { NOTE_COLORS } from './colors'
 import { formatTime } from './time'
 import RichTextEditor from './RichTextEditor'
 import { markdownToHtml, markdownToPlain } from './richText'
+import { useT } from './i18n'
 
 const RIGHT_SWIPE_THRESHOLD = 160 // swipe right abre el menú contextual (Compartir/Editar/Copiar)
 const RIGHT_ACTIONS_WIDTH = 160 // swipe left reveals: Archivar, Eliminar
@@ -33,6 +34,7 @@ interface DragState {
 }
 
 export default function NoteCard({ note, expanded, onToggleExpand, onArchive, onDelete, onEdit, onColorChange }: Props) {
+  const t = useT()
   const [editing, setEditing] = useState(false)
   const [offset, setOffset] = useState(0)
   const [menuPos, setMenuPos] = useState<{ x: number; y: number } | null>(null)
@@ -193,7 +195,7 @@ export default function NoteCard({ note, expanded, onToggleExpand, onArchive, on
               setConfirmAction('archive')
             }}
           >
-            Archivar
+            {t('note.archive')}
           </button>
           <button
             className="note-action note-action--delete"
@@ -202,7 +204,7 @@ export default function NoteCard({ note, expanded, onToggleExpand, onArchive, on
               setConfirmAction('delete')
             }}
           >
-            Eliminar
+            {t('note.delete')}
           </button>
         </div>
       )}
@@ -236,7 +238,7 @@ export default function NoteCard({ note, expanded, onToggleExpand, onArchive, on
 
       {editing && (
         <RichTextEditor
-          title="Editar nota"
+          title={t('editor.editNote')}
           initialMarkdown={note.text}
           onSave={saveEdit}
           onCancel={() => setEditing(false)}
@@ -262,7 +264,7 @@ export default function NoteCard({ note, expanded, onToggleExpand, onArchive, on
               }}
             >
               <ShareIcon />
-              Compartir
+              {t('note.share')}
             </button>
             <button
               className="menu-item menu-item--edit"
@@ -273,7 +275,7 @@ export default function NoteCard({ note, expanded, onToggleExpand, onArchive, on
               }}
             >
               <EditIcon />
-              Editar
+              {t('note.edit')}
             </button>
             <button
               className="menu-item menu-item--copy"
@@ -284,7 +286,7 @@ export default function NoteCard({ note, expanded, onToggleExpand, onArchive, on
               }}
             >
               <CopyIcon />
-              Copiar
+              {t('note.copy')}
             </button>
 
             <div className="menu-color-divider" />
@@ -292,7 +294,7 @@ export default function NoteCard({ note, expanded, onToggleExpand, onArchive, on
             <div className="menu-color-grid">
               <button
                 className={`menu-color-swatch menu-color-swatch--none${!note.color ? ' menu-color-swatch--active' : ''}`}
-                aria-label="Sin color"
+                aria-label={t('note.noColor')}
                 onClick={() => {
                   if (isGhostClick()) return
                   onColorChange(note.row, '')
@@ -304,7 +306,7 @@ export default function NoteCard({ note, expanded, onToggleExpand, onArchive, on
                   key={value}
                   className={`menu-color-swatch${note.color === value ? ' menu-color-swatch--active' : ''}`}
                   style={{ background: value }}
-                  aria-label={`Color ${name}`}
+                  aria-label={t(`color.${name}`)}
                   onClick={() => {
                     if (isGhostClick()) return
                     onColorChange(note.row, value)
@@ -319,8 +321,8 @@ export default function NoteCard({ note, expanded, onToggleExpand, onArchive, on
 
       {confirmAction && (
         <ConfirmDialog
-          message={confirmAction === 'archive' ? '¿Archivar esta nota?' : '¿Eliminar esta nota?'}
-          confirmLabel={confirmAction === 'archive' ? 'Archivar' : 'Eliminar'}
+          message={confirmAction === 'archive' ? t('note.archiveQuestion') : t('note.deleteQuestion')}
+          confirmLabel={confirmAction === 'archive' ? t('note.archive') : t('note.delete')}
           onConfirm={() => {
             if (confirmAction === 'archive') onArchive(note.row)
             else onDelete(note.row)

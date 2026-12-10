@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useWakeLock } from './useWakeLock'
+import { useT } from './i18n'
 import { unlockAudio, playPhaseChange, playRetentionPing, playDoubleTapConfirm, playFinalAlarm } from './breathworkSounds'
 
 type Phase = 'idle' | 'breathing' | 'retention' | 'recovery' | 'done'
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export default function IceBathBreathwork({ onBack }: Props) {
+  const t = useT()
   const [phase, setPhase] = useState<Phase>('idle')
   const [breathStage, setBreathStage] = useState<BreathStage>('inhale')
   const [breathCount, setBreathCount] = useState(0)
@@ -117,16 +119,16 @@ export default function IceBathBreathwork({ onBack }: Props) {
 
   return (
     <div className="breathwork">
-      <button className="breathwork-back" onClick={onBack} aria-label="Volver">
+      <button className="breathwork-back" onClick={onBack} aria-label={t('common.back')}>
         <BackIcon />
       </button>
 
       {phase === 'idle' && (
         <div className="breathwork-idle">
           <p className="breathwork-title">Ice Bath Breathwork</p>
-          <p className="breathwork-subtitle">{TOTAL_BREATHS} respiraciones, después retención</p>
+          <p className="breathwork-subtitle">{t('breathwork.subtitle', { count: TOTAL_BREATHS })}</p>
           <button className="btn btn-primary" onClick={handleStart}>
-            Comenzar
+            {t('breathwork.start')}
           </button>
         </div>
       )}
@@ -143,7 +145,7 @@ export default function IceBathBreathwork({ onBack }: Props) {
             />
             <span className="breath-count">{breathCount}</span>
           </div>
-          <p className="breathwork-hint">{breathStage === 'inhale' ? 'Inhalá' : 'Exhalá'}</p>
+          <p className="breathwork-hint">{breathStage === 'inhale' ? t('breathwork.inhale') : t('breathwork.exhale')}</p>
         </div>
       )}
 
@@ -152,7 +154,7 @@ export default function IceBathBreathwork({ onBack }: Props) {
           <div className="breath-circle breath-circle--static" onDoubleClick={handleRetentionDoubleClick}>
             <span className="breath-count">{formatDuration(retentionSeconds)}</span>
           </div>
-          <p className="breathwork-hint">Retené el aire — doble tap cuando quieras soltar</p>
+          <p className="breathwork-hint">{t('breathwork.retain')}</p>
         </div>
       )}
 
@@ -161,15 +163,15 @@ export default function IceBathBreathwork({ onBack }: Props) {
           <div className="breath-circle breath-circle--static">
             <span className="breath-count">{recoverySeconds}</span>
           </div>
-          <p className="breathwork-hint">Inhalá y sostené</p>
+          <p className="breathwork-hint">{t('breathwork.recover')}</p>
         </div>
       )}
 
       {phase === 'done' && (
         <div className="breathwork-idle">
-          <p className="breathwork-title">Listo</p>
+          <p className="breathwork-title">{t('breathwork.done')}</p>
           <button className="btn btn-primary" onClick={onBack}>
-            Volver
+            {t('common.back')}
           </button>
         </div>
       )}
